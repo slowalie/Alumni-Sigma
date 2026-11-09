@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Alumni Sigma — site
 
-## Getting Started
+Next.js 16 (App Router) + Supabase (Auth, Postgres, Row Level Security) + Tailwind.
 
-First, run the development server:
+## Lancer en local
+
+Prérequis : Node 20+, Docker Desktop **démarré**.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start        # base locale + Studio sur http://127.0.0.1:54323
+npx supabase status       # copie l'URL API et la clé "Publishable" dans .env.local (voir .env.example)
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En local, les emails de confirmation arrivent dans Mailpit : http://127.0.0.1:54324
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Devenir le premier admin
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Inscris-toi sur le site, puis dans Studio > SQL Editor :
 
-## Learn More
+```sql
+update public.profiles set role = 'admin', status = 'verified'
+where id = (select id from auth.users where email = 'ton@email.com');
+```
 
-To learn more about Next.js, take a look at the following resources:
+Comptes de test déjà créés dans la base locale (effacés par `npx supabase db reset`) :
+`elie.test@test.local` / `sigma-local-test-2026` (admin) et `kofi.test@test.local` (sans mot de passe, sert juste d'inscrit).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests des règles d'accès
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npx supabase test db      # supabase/tests/rls.test.sql
+```
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `supabase/migrations/` : schéma (profils, vérifications, RLS, fonctions admin)
+- `src/proxy.ts` : rafraîchit la session Supabase
+- `src/app/inscription`, `connexion`, `profil`, `admin` : pages de la phase 1
