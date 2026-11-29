@@ -1,6 +1,6 @@
--- Vérifie les règles d'accès de la phase 1. Lancer : npx supabase test db
+-- Vérifie les règles d'accès (phases 1 et 2). Lancer : npx supabase test db
 begin;
-select plan(9);
+select plan(17);
 
 -- 3 comptes : admin, vérifié, en attente (le trigger crée les profils).
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -14,22 +14,31 @@ select is((select promo from public.profiles where id = '00000000-0000-0000-0000
 
 set local role authenticated;
 
--- En attente : ne voit que lui-même, ne peut pas s'auto-valider.
+-- En attente : ne voit que lui-même, ne peut ni s'auto-valider, ni voir l'annuaire, ni contacter.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000c"}', true);
 select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_'), 1, 'en attente : ne voit que son profil');
 select throws_ok($$update public.profiles set status = 'verified' where id = auth.uid()$$, '42501', null, 'en attente : ne peut pas modifier son statut');
 select throws_ok($$select public.verify_profile('00000000-0000-0000-0000-00000000000c')$$, 'P0001', null, 'en attente : ne peut pas appeler verify_profile');
 update public.profiles set city = 'Lyon' where id = auth.uid();
 select is((select city from public.profiles where id = auth.uid()), 'Lyon', 'en attente : peut modifier ses infos');
+select is((select count(*)::int from public.directory()), 0, 'en attente : annuaire vide');
+select throws_ok($$select public.log_contact('00000000-0000-0000-0000-00000000000a')$$, 'P0001', null, 'en attente : ne peut pas contacter');
 
--- Vérifié : voit les vérifiés + lui-même, pas les comptes en attente.
+-- Vérifié : masque son domaine, ne lit que lui-même dans la table, contact limité.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b"}', true);
-select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_'), 2, 'vérifié : voit les 2 vérifiés, pas le compte en attente');
+update public.profiles set field = 'Secret', visibility = '{"field": false}' where id = auth.uid();
+select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_'), 1, 'vérifié : ne lit que son profil dans la table');
 select throws_ok($$select public.set_role('00000000-0000-0000-0000-00000000000c', 'admin')$$, 'P0001', null, 'vérifié : ne peut pas changer de rôle');
+select throws_ok($$select public.log_contact('00000000-0000-0000-0000-00000000000c')$$, 'P0001', null, 'vérifié : ne peut pas contacter un compte en attente');
+select throws_ok($$select public.log_contact(auth.uid())$$, 'P0001', null, 'vérifié : ne peut pas se contacter lui-même');
+select is((select count(*)::int from (select public.log_contact('00000000-0000-0000-0000-00000000000a') from generate_series(1, 10)) s), 10, 'vérifié : peut envoyer 10 messages par jour');
+select throws_ok($$select public.log_contact('00000000-0000-0000-0000-00000000000a')$$, 'P0001', null, 'vérifié : le 11e message du jour est refusé');
 
--- Admin : voit tout et valide.
+-- Admin : voit tout dans la table ; dans l'annuaire, la visibilité s'applique aussi à lui.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a"}', true);
 select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_'), 3, 'admin : voit tout');
+select is((select field from public.directory() where id = '00000000-0000-0000-0000-00000000000b'), null, 'annuaire : un champ masqué n''apparaît pas');
+select is((select count(*)::int from public.directory() where id::text like '00000000-0000-0000-0000-00000000000_'), 2, 'annuaire : uniquement les vérifiés');
 select public.verify_profile('00000000-0000-0000-0000-00000000000c');
 select is((select status from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), 'verified', 'admin : valide un compte');
 
