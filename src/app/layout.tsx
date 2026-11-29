@@ -34,6 +34,7 @@ async function UserNav() {
   return user ? (
     <>
       {profile?.role === "admin" && <Link href="/admin">Admin</Link>}
+      <Link href="/annuaire">Annuaire</Link>
       <Link href="/profil">Mon profil</Link>
       <form action={signOut}><button className="underline">Déconnexion</button></form>
     </>
