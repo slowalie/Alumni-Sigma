@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
-import { ProfileFields } from "./profile-fields";
+import { ProfileFields, VISIBLE } from "./profile-fields";
 import { updateProfile } from "./actions";
 
 // Page liée à la session : elle attend le serveur (guide « authentication-with-cache-components »).
@@ -24,6 +24,15 @@ export default async function Profil({ searchParams }: PageProps<"/profil">) {
       <form action={updateProfile} className="flex flex-col gap-4">
         <ProfileFields v={profile} />
         <label className="label">Bio<textarea className="input" name="bio" rows={3} defaultValue={profile.bio ?? ""} /></label>
+        <fieldset className="flex flex-col gap-2 rounded-lg border border-black/10 p-4 text-sm dark:border-white/15">
+          <legend className="px-1 font-medium">Visible dans l&apos;annuaire (alumni vérifiés uniquement)</legend>
+          <p className="opacity-70">Nom, promo, série et pays sont toujours visibles. Ton email n&apos;est jamais affiché.</p>
+          {VISIBLE.map(([k, label]) => (
+            <label key={k} className="flex items-center gap-2">
+              <input type="checkbox" name={`show_${k}`} defaultChecked={profile.visibility?.[k] !== false} /> {label}
+            </label>
+          ))}
+        </fieldset>
         {ok && <p className="alert-ok">Profil enregistré.</p>}
         {erreur && <p className="alert-error">{String(erreur)}</p>}
         <div><button className="btn">Enregistrer</button></div>

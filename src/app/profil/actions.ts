@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { VISIBLE } from "./profile-fields";
 
 export async function updateProfile(form: FormData) {
   const get = (k: string) => String(form.get(k) ?? "").trim();
@@ -23,6 +24,7 @@ export async function updateProfile(form: FormData) {
     city: get("city") || null,
     field: get("field") || null,
     bio: get("bio") || null,
+    visibility: Object.fromEntries(VISIBLE.map(([k]) => [k, form.get(`show_${k}`) === "on"])),
   }).eq("id", user.id);
 
   redirect(error ? "/profil?erreur=" + encodeURIComponent(error.message) : "/profil?ok=1");

@@ -3,6 +3,9 @@ type Values = {
   country?: string | null; city?: string | null; field?: string | null;
 };
 
+// Champs masquables dans l'annuaire, appliqués par public.directory() (migration 20261129000000_annuaire.sql).
+export const VISIBLE = [["city", "Ville"], ["field", "Études ou métier"], ["bio", "Bio"]] as const;
+
 // Champs partagés entre l'inscription et l'édition du profil.
 export function ProfileFields({ v = {} }: { v?: Values }) {
   return (
