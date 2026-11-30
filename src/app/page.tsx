@@ -3,6 +3,20 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { getNetworkStats } from "@/lib/stats";
 import { Signal } from "./signal";
+import Image from "next/image";
+import lancer from "@/assets/photos/lancer-de-toques.webp";
+import promo from "@/assets/photos/promo-sur-scene.webp";
+import discours from "@/assets/photos/discours.webp";
+import diplomes from "@/assets/photos/diplomes.webp";
+import soiree from "@/assets/photos/soiree.webp";
+
+// Remise des diplômes 2023-2024. La première sert de bandeau, les autres de mosaïque.
+const mosaique = [
+  { src: promo, alt: "La promo 2023-2024 réunie sur scène, en toge et étole orange" },
+  { src: discours, alt: "Discours d'un diplômé au pupitre" },
+  { src: diplomes, alt: "Sept diplômés en toge, toque sur la tête" },
+  { src: soiree, alt: "Deux anciennes en tenue de soirée devant la bannière SIGMA" },
+];
 
 const chantiers = [
   {
@@ -68,6 +82,16 @@ export default async function Home() {
         </figure>
       </section>
 
+      <figure className="flex flex-col gap-3">
+        <Image src={lancer} alt="Les diplômés de la promo 2023-2024 lancent leurs toques en l'air" placeholder="blur"
+          sizes="(min-width: 1440px) 1344px, 100vw"
+          className="aspect-[4/3] w-full rounded-[4px] object-cover object-[50%_35%] sm:aspect-[16/9] xl:aspect-[21/9]" />
+        <figcaption className="flex flex-wrap justify-between gap-x-6 gap-y-1 font-mono text-xs text-text-soft">
+          <span>Remise des diplômes, promo 2023-2024</span>
+          <span>Lomé</span>
+        </figcaption>
+      </figure>
+
       <section className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
           <p className="kicker">Au programme</p>
@@ -85,6 +109,20 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <p className="kicker">Promo 2023-2024</p>
+          <h2 className="text-3xl sm:text-4xl">Là où tout commence.</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:grid-rows-2">
+          {mosaique.map((p, i) => (
+            <Image key={p.alt} src={p.src} alt={p.alt} placeholder="blur"
+              sizes={i === 0 || i === 3 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+              className={`h-full w-full rounded-[4px] object-cover ${i === 0 ? "col-span-2 aspect-[3/2] lg:row-span-2 lg:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1] object-[50%_25%]" : "aspect-square"}`} />
+          ))}
+        </div>
       </section>
 
       <section className="grid gap-10 md:grid-cols-2 md:gap-16 xl:gap-24">
