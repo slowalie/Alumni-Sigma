@@ -82,6 +82,20 @@ export default async function Home() {
         </figure>
       </section>
 
+      <section className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <p className="kicker">Promo 2023-2024</p>
+          <h2 className="text-3xl sm:text-4xl">Là où tout commence.</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:grid-rows-2">
+          {mosaique.map((p, i) => (
+            <Image key={p.alt} src={p.src} alt={p.alt} placeholder="blur"
+              sizes={i === 0 || i === 3 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+              className={`h-full w-full rounded-[4px] object-cover ${i === 0 ? "col-span-2 aspect-[3/2] lg:row-span-2 lg:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1] object-[50%_25%]" : "aspect-square"}`} />
+          ))}
+        </div>
+      </section>
+
       {/* Pleine largeur : sort du gabarit pour aller d'un bord à l'autre de l'écran. */}
       <section className="relative left-1/2 -ml-[50vw] flex min-h-[44rem] w-screen items-end overflow-hidden bg-[#0f1a1d] sm:min-h-[40rem] lg:min-h-[min(85vh,56rem)]">
         <Image src={lancer} alt="Les diplômés de la promo 2023-2024 lancent leurs toques en l'air" placeholder="blur"
@@ -119,20 +133,6 @@ export default async function Home() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="flex flex-col gap-8">
-        <div className="flex flex-col gap-3">
-          <p className="kicker">Promo 2023-2024</p>
-          <h2 className="text-3xl sm:text-4xl">Là où tout commence.</h2>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:grid-rows-2">
-          {mosaique.map((p, i) => (
-            <Image key={p.alt} src={p.src} alt={p.alt} placeholder="blur"
-              sizes={i === 0 || i === 3 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-              className={`h-full w-full rounded-[4px] object-cover ${i === 0 ? "col-span-2 aspect-[3/2] lg:row-span-2 lg:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1] object-[50%_25%]" : "aspect-square"}`} />
-          ))}
-        </div>
       </section>
 
       <section className="grid gap-10 md:grid-cols-2 md:gap-16 xl:gap-24">
