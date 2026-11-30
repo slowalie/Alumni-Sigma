@@ -88,11 +88,11 @@ export default async function Home() {
       </section>
 
       {/* Chapitre sombre pleine largeur : la scène, puis le départ. Sort du gabarit d'un bord à l'autre de l'écran. */}
-      <div className="relative left-1/2 -ml-[50vw] w-screen bg-[#0f1a1d] text-white">
-      <section className="wrap flex flex-col gap-10 pt-20 pb-16 lg:pt-28 lg:pb-24">
+      <div className="relative left-1/2 -ml-[50vw] w-screen bg-[linear-gradient(to_bottom,var(--bg),#47473d_9rem)] text-white">
+      <section className="wrap flex flex-col gap-10 pt-36 pb-16 lg:pt-44 lg:pb-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="flex flex-col gap-4">
-            <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f2916f] uppercase">Promo 2023-2024</p>
+            <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f6a98c] uppercase">Promo 2023-2024</p>
             <h2 className="text-4xl text-white sm:text-5xl xl:text-6xl">Là où tout commence.</h2>
           </div>
           <p className="max-w-md leading-relaxed text-white/75">
@@ -106,11 +106,12 @@ export default async function Home() {
       <Parallaxe className="relative flex min-h-[44rem] items-end overflow-hidden sm:min-h-[40rem] lg:min-h-[min(85vh,56rem)]">
         <Image src={lancer} alt="Les diplômés de la promo 2023-2024 lancent leurs toques en l'air" placeholder="blur"
           fill sizes="100vw" className="bascule object-cover object-[50%_30%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1a1d]/95 via-[#0f1a1d]/55 to-[#0f1a1d]/10 lg:bg-gradient-to-r lg:from-[#0f1a1d]/90 lg:via-[#0f1a1d]/45 lg:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#47473d]/95 via-[#47473d]/55 to-[#47473d]/10 lg:bg-gradient-to-r lg:from-[#47473d]/90 lg:via-[#47473d]/45 lg:to-transparent" />
         {/* fondu avec la galerie au-dessus */}
-        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#0f1a1d] to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#47473d] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#47473d] to-transparent" />
         <div className="wrap relative flex flex-col gap-5 py-12 text-white lg:py-20">
-          <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f2916f] uppercase">
+          <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f6a98c] uppercase">
             Remise des diplômes · Promo 2023-2024 · Lomé
           </p>
           <h2 className="max-w-3xl text-4xl text-white sm:text-5xl xl:text-6xl">
@@ -123,6 +124,8 @@ export default async function Home() {
           </p>
         </div>
       </Parallaxe>
+      {/* retour en douceur vers le fond de page */}
+      <div className="h-24 bg-gradient-to-b from-[#47473d] to-bg sm:h-32" />
       </div>
 
       <section className="flex flex-col gap-8">
