@@ -125,6 +125,17 @@
   transform-origin: 200px 200px;
   animation: onde 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Photo plein écran : léger recul pendant qu'on la traverse au défilement (navigateurs qui le gèrent). */
+@supports (animation-timeline: view()) {
+  @keyframes bascule {
+    from { transform: scale(1.15); }
+    to { transform: scale(1); }
+  }
+  .bascule {
+    animation: bascule linear both;
+    animation-timeline: view();
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .onde { animation: none; }
+  .onde, .bascule { animation: none; }
 }

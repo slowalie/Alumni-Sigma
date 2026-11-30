@@ -82,15 +82,25 @@ export default async function Home() {
         </figure>
       </section>
 
-      <figure className="flex flex-col gap-3">
+      {/* Pleine largeur : sort du gabarit pour aller d'un bord à l'autre de l'écran. */}
+      <section className="relative left-1/2 -ml-[50vw] flex min-h-[44rem] w-screen items-end overflow-hidden bg-[#0f1a1d] sm:min-h-[40rem] lg:min-h-[min(85vh,56rem)]">
         <Image src={lancer} alt="Les diplômés de la promo 2023-2024 lancent leurs toques en l'air" placeholder="blur"
-          sizes="(min-width: 1440px) 1344px, 100vw"
-          className="aspect-[4/3] w-full rounded-[4px] object-cover object-[50%_35%] sm:aspect-[16/9] xl:aspect-[21/9]" />
-        <figcaption className="flex flex-wrap justify-between gap-x-6 gap-y-1 font-mono text-xs text-text-soft">
-          <span>Remise des diplômes, promo 2023-2024</span>
-          <span>Lomé</span>
-        </figcaption>
-      </figure>
+          fill sizes="100vw" className="bascule object-cover object-[50%_30%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1a1d]/95 via-[#0f1a1d]/55 to-[#0f1a1d]/10 lg:bg-gradient-to-r lg:from-[#0f1a1d]/90 lg:via-[#0f1a1d]/45 lg:to-transparent" />
+        <div className="wrap relative flex flex-col gap-5 py-12 text-white lg:py-20">
+          <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f2916f] uppercase">
+            Remise des diplômes · Promo 2023-2024 · Lomé
+          </p>
+          <h2 className="max-w-3xl text-4xl text-white sm:text-5xl xl:text-6xl">
+            Un dernier lancer de toques.<br />
+            <span className="text-[#8fd0e2]">Puis chacun part de son côté.</span>
+          </h2>
+          <p className="max-w-xl text-lg leading-relaxed text-white/85">
+            Le lendemain, on est à Lomé, Paris, Montréal ou ailleurs. Ce qui reste, c&apos;est la promo : ce site sert à
+            ne pas la perdre de vue.
+          </p>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
