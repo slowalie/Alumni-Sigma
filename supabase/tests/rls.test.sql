@@ -1,6 +1,6 @@
--- Vérifie les règles d'accès (phases 1 et 2). Lancer : npx supabase test db
+-- Vérifie les règles d'accès (phases 1 et 2, totaux publics). Lancer : npx supabase test db
 begin;
-select plan(17);
+select plan(20);
 
 -- 3 comptes : admin, vérifié, en attente (le trigger crée les profils).
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -11,6 +11,12 @@ update public.profiles set role = 'admin', status = 'verified' where id = '00000
 update public.profiles set status = 'verified' where id = '00000000-0000-0000-0000-00000000000b';
 
 select is((select promo from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), 2020, 'trigger : profil créé depuis le formulaire');
+
+-- Visiteur non connecté : les totaux, rien d'autre.
+set local role anon;
+select lives_ok($$select * from public.network_stats()$$, 'anon : peut lire les totaux');
+select is((select count(*)::int from public.profiles), 0, 'anon : ne lit aucun profil');
+reset role;
 
 set local role authenticated;
 
@@ -39,6 +45,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is((select count(*)::int from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_'), 3, 'admin : voit tout');
 select is((select field from public.directory() where id = '00000000-0000-0000-0000-00000000000b'), null, 'annuaire : un champ masqué n''apparaît pas');
 select is((select count(*)::int from public.directory() where id::text like '00000000-0000-0000-0000-00000000000_'), 2, 'annuaire : uniquement les vérifiés');
+select is((select alumni from public.network_stats()), (select count(*)::int from public.profiles where status = 'verified'), 'totaux : les comptes en attente ne comptent pas');
 select public.verify_profile('00000000-0000-0000-0000-00000000000c');
 select is((select status from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), 'verified', 'admin : valide un compte');
 
