@@ -33,8 +33,30 @@ Comptes de test déjà créés dans la base locale (effacés par `npx supabase d
 npx supabase test db      # supabase/tests/rls.test.sql
 ```
 
+## Identité visuelle : « De Lomé au monde »
+
+Tout part du blason SIGMA : l'accueil reprend sa composition (Σ, arcs orange, couronne de lauriers), avec un point par pays où vivent des anciens.
+
+- **Couleurs** (`src/app/globals.css`) : pétrole `#1F6980` (lauriers), orange `#DA593D` (arcs), gris-brun `#47473D` (Σ),
+  sur un papier `#FAF9F6`. L'orange sert aux traits et grands éléments ; le petit texte orange utilise `#B8432A` (contraste AA).
+- **Polices** : Montserrat (celle du site officiel), en extra-gras pour les titres ; IBM Plex Mono pour les petites étiquettes.
+- **Motifs** : listes en registre séparées par des filets (pas de cartes), lien de menu actif entre parenthèses orange,
+  compteurs précédés d'un Σ (la somme des anciens).
+- Mode clair et mode sombre (selon le réglage de l'appareil).
+
+### Blason officiel (accord du lycée à obtenir)
+
+Le blason est utilisé en local en attendant l'accord du lycée. Source : `../design/logo/SIGMA-Logo.png`.
+Fichiers qui en dérivent : `public/brand/embleme.png`, `src/app/icon.png`, `src/app/apple-icon.png`.
+
+Si le lycée refuse : passer `OFFICIAL_EMBLEM` à `false` dans `src/components/brand.tsx` et supprimer ces trois fichiers.
+Le site affiche alors la marque « ( Σ ) » dérivée. L'illustration de l'accueil (`src/app/signal.tsx`) reprend
+aussi la composition du blason (Σ, arcs, lauriers) : à revoir dans ce cas.
+
 ## Structure
 
-- `supabase/migrations/` : schéma (profils, vérifications, RLS, fonctions admin)
+- `supabase/migrations/` : schéma (profils, vérifications, RLS, annuaire, totaux publics)
 - `src/proxy.ts` : rafraîchit la session Supabase
-- `src/app/inscription`, `connexion`, `profil`, `admin` : pages de la phase 1
+- `src/components/` : marque (blason, logo texte) et lien de menu
+- `src/lib/stats.ts` : totaux de l'accueil, mis en cache une heure
+- `src/app/` : accueil (`page.tsx`, `signal.tsx`), `inscription`, `connexion`, `profil`, `annuaire`, `admin`
