@@ -1,46 +1,126 @@
 @import "tailwindcss";
 
+/*
+  Identité « De Lomé au monde », tirée du blason SIGMA :
+  bleu pétrole des lauriers, orange des arcs, gris-brun du Σ.
+  Contrastes vérifiés (WCAG AA) pour chaque couple texte / fond.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --accent: #1d4ed8;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
+  --bg: #faf9f6;          /* papier légèrement chaud */
+  --bg-alt: #f1efe9;
+  --text: #47473d;        /* gris-brun du Σ : 9,4:1 */
+  --text-soft: #6b6b5f;   /* 5,2:1 */
+  --heading: #1f6980;     /* pétrole des lauriers : 6,2:1 */
+  --btn-bg: #1f6980;
+  --btn-fg: #ffffff;
+  --btn-hover: #164e60;
+  --arc: #da593d;         /* orange des arcs : traits et grands éléments uniquement */
+  --arc-text: #b8432a;    /* orange assombri pour le petit texte : 5,2:1 */
+  --line: #e3e0d7;
+  --seal: transparent;    /* fond derrière le blason */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --accent: #60a5fa;
+    --bg: #0f1a1d;
+    --bg-alt: #172529;
+    --text: #e2e0d6;
+    --text-soft: #a4a89c;
+    --heading: #8fd0e2;
+    --btn-bg: #8fd0e2;
+    --btn-fg: #0f1a1d;
+    --btn-hover: #b3e1ee;
+    --arc: #ef7656;
+    --arc-text: #f2916f;
+    --line: #263a40;
+    --seal: #f3f0e8;      /* le Σ gris-brun resterait illisible sur fond sombre */
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
+  --color-heading: var(--heading);
+  --color-btn: var(--btn-bg);
+  --color-on-btn: var(--btn-fg);
+  --color-arc: var(--arc);
+  --color-arc-text: var(--arc-text);
+  --color-line: var(--line);
+  --color-seal: var(--seal);
+  --font-sans: var(--font-montserrat);
+  --font-mono: var(--font-plex-mono);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+  /* Titres lourds et ronds, en écho au mot « SIGMA » du blason. */
+  h1, h2, h3 {
+    color: var(--heading);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  h3 { font-weight: 700; letter-spacing: -0.01em; }
+  a { text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--arc); outline-offset: 2px; }
+  input[type="checkbox"] { accent-color: var(--btn-bg); width: 1rem; height: 1rem; }
 }
 
 @layer components {
-  .input {
-    @apply w-full rounded-md border border-black/20 bg-transparent px-3 py-2 dark:border-white/25;
-  }
-  .label {
-    @apply flex flex-col gap-1 text-sm font-medium;
+  .kicker {
+    @apply font-mono text-xs font-medium tracking-[0.14em] text-arc-text uppercase;
   }
   .btn {
-    @apply inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:text-black;
+    @apply inline-flex items-center gap-2 rounded-[4px] bg-btn px-4 py-2.5 text-sm font-semibold text-on-btn transition-colors hover:bg-(--btn-hover) disabled:opacity-50;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-1 font-semibold text-heading underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-arc;
+  }
+  .input {
+    @apply w-full rounded-[4px] border border-line bg-bg-alt px-3 py-2 text-text transition-colors placeholder:text-text-soft focus:border-heading focus:outline-none;
+  }
+  input.input, select.input { height: 2.5rem; } /* listes et champs texte alignés */
+  .label {
+    @apply flex flex-col gap-1.5 text-[13px] font-semibold text-text;
+  }
+  .tag {
+    @apply inline-block rounded-[3px] border border-line px-1.5 py-0.5 align-middle font-mono text-[11px] font-normal tracking-wide text-text-soft uppercase;
+  }
+  /* Listes en registre : des filets entre les lignes plutôt que des cartes. */
+  .ledger {
+    @apply border-y border-line;
+  }
+  .ledger > * + * {
+    @apply border-t border-line;
   }
   .alert-error {
-    @apply rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300;
+    @apply border-l-[3px] border-red-600 bg-red-500/10 px-3 py-2 text-sm text-red-800 dark:border-red-400 dark:text-red-200;
   }
   .alert-ok {
-    @apply rounded-md bg-green-500/10 px-3 py-2 text-sm text-green-800 dark:text-green-300;
+    @apply border-l-[3px] border-emerald-600 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-900 dark:border-emerald-400 dark:text-emerald-200;
   }
+  .alert-wait {
+    @apply border-l-[3px] border-arc bg-arc/10 px-3 py-2 text-sm text-text;
+  }
+  /* Lien actif du menu : entre parenthèses orange, comme les arcs autour du Σ. */
+  .nav-link[aria-current="page"]::before { content: "("; color: var(--arc); margin-right: 0.15em; font-weight: 400; }
+  .nav-link[aria-current="page"]::after { content: ")"; color: var(--arc); margin-left: 0.15em; font-weight: 400; }
+}
+
+/* Les ondes de l'accueil se déploient une fois, du centre vers l'extérieur. */
+@keyframes onde {
+  from { opacity: 0; transform: scale(0.92); }
+}
+.onde {
+  transform-origin: 200px 200px;
+  animation: onde 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onde { animation: none; }
 }
