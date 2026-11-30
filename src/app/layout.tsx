@@ -21,18 +21,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${montserrat.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip">
         <header className="border-b border-line">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+          <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
             <Wordmark />
-            <nav aria-label="Menu principal" className="-mx-4 flex w-full gap-5 overflow-x-auto border-t border-line px-4 pt-3 text-sm font-semibold text-heading sm:mx-0 sm:w-auto sm:border-0 sm:p-0">
+            <nav aria-label="Menu principal" className="-mx-4 flex w-full gap-5 overflow-x-auto border-t border-line px-4 pt-3 sm:-mx-8 sm:px-8 text-sm font-semibold text-heading sm:mx-0 sm:w-auto sm:border-0 sm:p-0">
               <Suspense fallback={null}><UserNav /></Suspense>
             </nav>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+        <main className="wrap flex-1 py-10 xl:py-14">{children}</main>
 
         <footer className="border-t border-line">
-          <div className="mx-auto grid max-w-5xl gap-3 px-4 py-8 text-sm text-text-soft sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="wrap grid gap-3 py-8 text-sm text-text-soft sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="flex flex-col gap-2">
               <p className="kicker">Science • Conscience • Méthode</p>
               <p className="max-w-xl">

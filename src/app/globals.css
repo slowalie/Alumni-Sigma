@@ -73,6 +73,10 @@
 }
 
 @layer components {
+  /* Gabarit commun : s'étend avec l'écran jusqu'à 1440 px, marges qui grandissent avec lui. */
+  .wrap {
+    @apply mx-auto w-full max-w-[90rem] px-4 sm:px-8 xl:px-12;
+  }
   .kicker {
     @apply font-mono text-xs font-medium tracking-[0.14em] text-arc-text uppercase;
   }

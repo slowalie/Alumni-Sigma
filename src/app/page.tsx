@@ -34,11 +34,11 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-20 sm:gap-28">
-      <section className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+      <section className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] xl:gap-20">
         <div className="flex flex-col gap-6">
           <p className="kicker">Lycée Scientifique SIGMA · Alumni</p>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl">De Lomé<br />au monde.</h1>
-          <p className="max-w-lg text-lg leading-relaxed">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl 2xl:text-8xl">De Lomé<br />au monde.</h1>
+          <p className="max-w-lg text-lg leading-relaxed xl:max-w-xl xl:text-xl">
             Après le bac, chacun part de son côté : Paris, Montréal, Lyon, Berlin… Ce site garde le fil entre les
             anciens de SIGMA, d&apos;une promo à l&apos;autre.
           </p>
@@ -58,7 +58,7 @@ export default async function Home() {
           )}
           <Suspense fallback={<Cta connecte={false} />}><CtaSelonSession /></Suspense>
         </div>
-        <figure className="mx-auto flex w-full max-w-sm flex-col gap-3 md:max-w-md">
+        <figure className="mx-auto flex w-full max-w-sm flex-col gap-3 md:max-w-md xl:max-w-xl">
           <Signal countries={stats?.countries ?? 0} />
           <figcaption className="text-center font-mono text-xs text-text-soft">
             {stats && stats.countries > 0
@@ -75,7 +75,7 @@ export default async function Home() {
         </div>
         <ul className="ledger">
           {chantiers.map((c) => (
-            <li key={c.titre} className="grid gap-3 py-6 md:grid-cols-[16rem_1fr_auto] md:items-baseline md:gap-8">
+            <li key={c.titre} className="grid gap-3 py-6 md:grid-cols-[16rem_1fr_auto] md:items-baseline md:gap-8 xl:grid-cols-[22rem_1fr_auto] xl:py-8">
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="text-xl">{c.titre}</h3>
                 <span className="tag">{c.statut}</span>
@@ -87,7 +87,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section className="grid gap-10 md:grid-cols-2 md:gap-16">
+      <section className="grid gap-10 md:grid-cols-2 md:gap-16 xl:gap-24">
         <div className="flex flex-col gap-4">
           <p className="kicker">Confidentialité</p>
           <h2 className="text-3xl sm:text-4xl">Entre anciens, et seulement entre anciens.</h2>
