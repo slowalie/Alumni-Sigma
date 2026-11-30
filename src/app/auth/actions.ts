@@ -38,7 +38,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     },
   });
   if (error) return { error: error.message };
-  return { message: "Inscription reçue ! Vérifie ta boîte mail pour confirmer ton adresse, puis un admin validera ton compte." };
+  return { message: "Vérifie ta boîte mail pour confirmer ton adresse. Un référent validera ensuite ton compte, et l'annuaire s'ouvrira." };
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

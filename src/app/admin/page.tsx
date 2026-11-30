@@ -4,8 +4,14 @@ import { verifyProfile, setRole } from "./actions";
 
 // Page liée à la session : elle attend le serveur (guide « authentication-with-cache-components »).
 export const instant = false;
+export const metadata = { title: "Administration", robots: { index: false } };
 
-const ROLES = ["alumni", "contributor", "organizer", "admin"] as const;
+const ROLES = [
+  ["alumni", "Ancien"],
+  ["contributor", "Contributeur guides"],
+  ["organizer", "Organisateur"],
+  ["admin", "Admin"],
+] as const;
 
 export default async function Admin({ searchParams }: PageProps<"/admin">) {
   const { supabase, profile: me } = await getCurrentProfile();
@@ -18,51 +24,58 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
     .order("created_at", { ascending: false });
   const pending = profiles?.filter((p) => p.status === "pending") ?? [];
   const verified = profiles?.filter((p) => p.status === "verified") ?? [];
+  const promoTag = (p: { promo: number | null; serie: string | null }) =>
+    `Promo ${p.promo ?? "?"}${p.serie && p.serie !== "Autre" ? ` · ${p.serie}` : ""}`;
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="text-2xl font-bold">Administration</h1>
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-3">
+        <p className="kicker">Administration</p>
+        <h1 className="text-4xl sm:text-5xl">Inscriptions</h1>
+      </div>
       {erreur && <p className="alert-error">{String(erreur)}</p>}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">En attente de validation ({pending.length})</h2>
-        {pending.length === 0 && <p className="text-sm opacity-70">Aucune inscription en attente.</p>}
-        {pending.map((p) => (
-          <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-black/10 p-3 dark:border-white/15">
-            <div className="mr-auto">
-              <p className="font-medium">{p.first_name} {p.last_name} — promo {p.promo ?? "?"} {p.serie && `(série ${p.serie})`}</p>
-              <p className="text-sm opacity-70">{[p.field, p.city, p.country].filter(Boolean).join(" · ")}</p>
-            </div>
-            <form action={verifyProfile.bind(null, p.id)}><button className="btn">Valider</button></form>
-          </div>
-        ))}
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl">À vérifier <span className="font-mono text-base font-normal text-text-soft">({pending.length})</span></h2>
+        {pending.length === 0 ? (
+          <p className="text-text-soft">Aucune inscription en attente.</p>
+        ) : (
+          <ul className="ledger">
+            {pending.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+                <div className="mr-auto flex flex-col gap-1.5">
+                  <p className="font-bold text-heading">{p.first_name} {p.last_name}</p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-text-soft">
+                    <span className="tag">{promoTag(p)}</span>
+                    {[p.field, p.city, p.country].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <form action={verifyProfile.bind(null, p.id)}><button className="btn">Valider l&apos;inscription</button></form>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Alumni vérifiés ({verified.length})</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-black/10 dark:border-white/15"><th className="py-2">Nom</th><th>Promo</th><th>Rôle</th></tr></thead>
-            <tbody>
-              {verified.map((p) => (
-                <tr key={p.id} className="border-b border-black/5 dark:border-white/10">
-                  <td className="py-2">{p.first_name} {p.last_name}</td>
-                  <td>{p.promo}</td>
-                  <td>
-                    {p.id === me.id ? p.role : (
-                      <form action={setRole.bind(null, p.id)} className="flex gap-2">
-                        <select name="role" defaultValue={p.role} className="input w-auto py-1" aria-label={`Rôle de ${p.first_name}`}>
-                          {ROLES.map((r) => <option key={r}>{r}</option>)}
-                        </select>
-                        <button className="underline">OK</button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl">Anciens vérifiés <span className="font-mono text-base font-normal text-text-soft">({verified.length})</span></h2>
+        <ul className="ledger">
+          {verified.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+              <p className="mr-auto font-semibold">{p.first_name} {p.last_name} <span className="tag ml-2">{promoTag(p)}</span></p>
+              {p.id === me.id ? (
+                <span className="text-sm text-text-soft">Admin (toi)</span>
+              ) : (
+                <form action={setRole.bind(null, p.id)} className="flex items-center gap-2">
+                  <select name="role" defaultValue={p.role} className="input w-auto py-1 text-sm" aria-label={`Rôle de ${p.first_name}`}>
+                    {ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                  <button className="link-arrow text-sm">Appliquer</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

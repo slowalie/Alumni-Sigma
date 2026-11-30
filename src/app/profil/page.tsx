@@ -5,39 +5,53 @@ import { updateProfile } from "./actions";
 
 // Page liée à la session : elle attend le serveur (guide « authentication-with-cache-components »).
 export const instant = false;
+export const metadata = { title: "Mon profil" };
 
 export default async function Profil({ searchParams }: PageProps<"/profil">) {
   const { user, profile } = await getCurrentProfile();
   if (!user || !profile) redirect("/connexion");
   const { ok, erreur } = await searchParams;
+  const verifie = profile.status === "verified";
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Mon profil</h1>
-      {profile.status === "pending" ? (
-        <p className="rounded-md bg-amber-500/10 px-3 py-2 text-sm">
-          ⏳ Ton compte attend la validation d&apos;un référent. Tu pourras accéder à l&apos;annuaire ensuite.
+    <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
+      <div className="flex flex-col gap-4 md:sticky md:top-10 md:self-start">
+        <p className="kicker">Mon profil</p>
+        <h1 className="text-4xl">{profile.first_name} {profile.last_name}</h1>
+        <p className="flex flex-wrap gap-2">
+          {profile.promo && <span className="tag">Promo {profile.promo}{profile.serie && profile.serie !== "Autre" && ` · ${profile.serie}`}</span>}
+          <span className="tag">{verifie ? "Compte vérifié" : "En attente de vérification"}</span>
         </p>
-      ) : (
-        <p className="alert-ok">✅ Compte vérifié</p>
-      )}
-      <form action={updateProfile} className="flex flex-col gap-4">
+        {!verifie && (
+          <p className="alert-wait">
+            Un référent doit encore confirmer ton inscription. L&apos;annuaire s&apos;ouvrira juste après.
+          </p>
+        )}
+        <p className="text-sm text-text-soft">Adresse de connexion : {user.email}</p>
+      </div>
+
+      <form action={updateProfile} className="flex flex-col gap-8">
         <ProfileFields v={profile} />
-        <label className="label">Bio<textarea className="input" name="bio" rows={3} defaultValue={profile.bio ?? ""} /></label>
-        <fieldset className="flex flex-col gap-2 rounded-lg border border-black/10 p-4 text-sm dark:border-white/15">
-          <legend className="px-1 font-medium">Visible dans l&apos;annuaire (alumni vérifiés uniquement)</legend>
-          <p className="opacity-70">Nom, promo, série et pays sont toujours visibles. Ton email n&apos;est jamais affiché.</p>
-          {VISIBLE.map(([k, label]) => (
-            <label key={k} className="flex items-center gap-2">
-              <input type="checkbox" name={`show_${k}`} defaultChecked={profile.visibility?.[k] !== false} /> {label}
-            </label>
-          ))}
+        <label className="label">Bio <span className="font-normal text-text-soft">ce que tu fais, ce pour quoi on peut te contacter</span>
+          <textarea className="input" name="bio" rows={3} defaultValue={profile.bio ?? ""} />
+        </label>
+        <fieldset className="border-t border-line pt-6">
+          <legend className="kicker float-left mb-2 w-full">Ce que les autres anciens voient</legend>
+          <p className="clear-left text-sm text-text-soft">
+            Ton nom, ta promo, ta série et ton pays sont toujours visibles. Ton email ne l&apos;est jamais.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+            {VISIBLE.map(([k, label]) => (
+              <label key={k} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name={`show_${k}`} defaultChecked={profile.visibility?.[k] !== false} /> {label}
+              </label>
+            ))}
+          </div>
         </fieldset>
         {ok && <p className="alert-ok">Profil enregistré.</p>}
         {erreur && <p className="alert-error">{String(erreur)}</p>}
         <div><button className="btn">Enregistrer</button></div>
       </form>
-      <p className="text-xs opacity-60">Connecté avec {user.email}</p>
     </div>
   );
 }
