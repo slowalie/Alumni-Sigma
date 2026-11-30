@@ -1,0 +1,4 @@
+{
+  // Tailwind v4 (@theme, @apply) : directives inconnues de l'analyseur CSS intégré, pas de vraies erreurs.
+  "css.lint.unknownAtRules": "ignore"
+}
