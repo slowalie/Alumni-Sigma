@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { getNetworkStats } from "@/lib/stats";
 import { Signal } from "./signal";
+import { Galerie, Parallaxe, type Photo } from "./chapitre";
 import Image from "next/image";
 import lancer from "@/assets/photos/lancer-de-toques.webp";
 import promo from "@/assets/photos/promo-sur-scene.webp";
@@ -10,12 +11,16 @@ import discours from "@/assets/photos/discours.webp";
 import diplomes from "@/assets/photos/diplomes.webp";
 import soiree from "@/assets/photos/soiree.webp";
 
-// Remise des diplômes 2023-2024. La première sert de bandeau, les autres de mosaïque.
-const mosaique = [
-  { src: promo, alt: "La promo 2023-2024 réunie sur scène, en toge et étole orange" },
-  { src: discours, alt: "Discours d'un diplômé au pupitre" },
-  { src: diplomes, alt: "Sept diplômés en toge, toque sur la tête" },
-  { src: soiree, alt: "Deux anciennes en tenue de soirée devant la bannière SIGMA" },
+// Remise des diplômes 2023-2024 : la galerie, puis le lancer de toques en plein écran.
+const mosaique: Photo[] = [
+  { src: promo, alt: "La promo 2023-2024 réunie sur scène, en toge et étole orange",
+    titre: "La promo", texte: "Le dernier jour où tout le monde est dans la même salle." },
+  { src: discours, alt: "Discours d'un diplômé au pupitre",
+    titre: "Le discours", texte: "Quelques mots au pupitre, au nom de toute la promo." },
+  { src: diplomes, alt: "Sept diplômés en toge, toque sur la tête",
+    titre: "Les diplômés", texte: "Toge noire, étole orange, et le blason brodé dessus." },
+  { src: soiree, alt: "Deux anciennes en tenue de soirée devant la bannière SIGMA",
+    titre: "La soirée", texte: "Et le soir, on fête ça entre camarades.", cadrage: "object-[50%_20%]" },
 ];
 
 const chantiers = [
@@ -82,25 +87,28 @@ export default async function Home() {
         </figure>
       </section>
 
-      <section className="flex flex-col gap-8">
-        <div className="flex flex-col gap-3">
-          <p className="kicker">Promo 2023-2024</p>
-          <h2 className="text-3xl sm:text-4xl">Là où tout commence.</h2>
+      {/* Chapitre sombre pleine largeur : la scène, puis le départ. Sort du gabarit d'un bord à l'autre de l'écran. */}
+      <div className="relative left-1/2 -ml-[50vw] w-screen bg-[#0f1a1d] text-white">
+      <section className="wrap flex flex-col gap-10 pt-20 pb-16 lg:pt-28 lg:pb-24">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="flex flex-col gap-4">
+            <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f2916f] uppercase">Promo 2023-2024</p>
+            <h2 className="text-4xl text-white sm:text-5xl xl:text-6xl">Là où tout commence.</h2>
+          </div>
+          <p className="max-w-md leading-relaxed text-white/75">
+            Avant les visas et les premiers hivers, il y a une scène, une toge et une étole orange.
+            <span className="hidden lg:inline"> Survole les photos.</span>
+          </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:grid-rows-2">
-          {mosaique.map((p, i) => (
-            <Image key={p.alt} src={p.src} alt={p.alt} placeholder="blur"
-              sizes={i === 0 || i === 3 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-              className={`h-full w-full rounded-[4px] object-cover ${i === 0 ? "col-span-2 aspect-[3/2] lg:row-span-2 lg:aspect-auto" : i === 3 ? "col-span-2 aspect-[2/1] object-[50%_25%]" : "aspect-square"}`} />
-          ))}
-        </div>
+        <Galerie photos={mosaique} />
       </section>
 
-      {/* Pleine largeur : sort du gabarit pour aller d'un bord à l'autre de l'écran. */}
-      <section className="relative left-1/2 -ml-[50vw] flex min-h-[44rem] w-screen items-end overflow-hidden bg-[#0f1a1d] sm:min-h-[40rem] lg:min-h-[min(85vh,56rem)]">
+      <Parallaxe className="relative flex min-h-[44rem] items-end overflow-hidden sm:min-h-[40rem] lg:min-h-[min(85vh,56rem)]">
         <Image src={lancer} alt="Les diplômés de la promo 2023-2024 lancent leurs toques en l'air" placeholder="blur"
           fill sizes="100vw" className="bascule object-cover object-[50%_30%]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0f1a1d]/95 via-[#0f1a1d]/55 to-[#0f1a1d]/10 lg:bg-gradient-to-r lg:from-[#0f1a1d]/90 lg:via-[#0f1a1d]/45 lg:to-transparent" />
+        {/* fondu avec la galerie au-dessus */}
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#0f1a1d] to-transparent" />
         <div className="wrap relative flex flex-col gap-5 py-12 text-white lg:py-20">
           <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f2916f] uppercase">
             Remise des diplômes · Promo 2023-2024 · Lomé
@@ -114,7 +122,8 @@ export default async function Home() {
             ne pas la perdre de vue.
           </p>
         </div>
-      </section>
+      </Parallaxe>
+      </div>
 
       <section className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
